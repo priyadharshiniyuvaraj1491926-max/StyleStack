@@ -14,7 +14,7 @@ def register(client, email):
 
 def test_owner_can_remove_wardrobe_photo(client, tmp_path):
     upload_dir = tmp_path / 'uploads'
-    upload_dir.mkdir()
+    upload_dir.mkdir(exist_ok=True)
     client.application.config['UPLOAD_FOLDER'] = str(upload_dir)
     assert register(client, 'photo-remove@example.com').status_code == 302
     png = b'\x89PNG\r\n\x1a\n' + b'\x00' * 16
