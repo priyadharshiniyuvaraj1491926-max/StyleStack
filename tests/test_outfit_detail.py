@@ -24,6 +24,7 @@ def test_outfit_detail_lists_saved_clothing(client):
 
 def test_outfit_detail_is_owner_only(client):
     assert register(client, 'outfit-detail-owner@example.com').status_code == 302
+    client.post('/wardrobe/new', data={'_csrf_token': csrf(client), 'name': 'Private top', 'item_type': 'Top'})
     client.post('/outfits/new', data={'_csrf_token': csrf(client), 'name': 'Secret look', 'item_ids': ['1']})
     from app.db import get_db
     with client.application.app_context():
