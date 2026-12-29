@@ -27,6 +27,11 @@ def index():
     items=db.execute(sql+' ORDER BY created_at DESC',args).fetchall()
     categories=db.execute("SELECT DISTINCT category FROM clothing_items WHERE user_id=? AND category<>'' ORDER BY category",(session['user_id'],)).fetchall()
     return render_template('wardrobe/index.html',items=items,categories=categories,q=q,selected_category=category)
+@wardrobe_bp.get('/<int:item_id>')
+@login_required
+def detail(item_id):
+    item=owned_item(item_id)
+    return render_template('wardrobe/detail.html',item=item)
 @wardrobe_bp.route('/new',methods=['GET','POST'])
 @login_required
 def new():
