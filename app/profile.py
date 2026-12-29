@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, request, redirect, url_for, flash, session
+from flask import Blueprint, render_template, request, redirect, url_for, flash, session, jsonify, make_response
 from werkzeug.security import check_password_hash, generate_password_hash
 from .db import get_db
 from .security import login_required, validate_csrf
@@ -16,6 +16,22 @@ def index():
         db.execute('UPDATE users SET name=?,email=? WHERE id=?',(name,email,session['user_id'])); db.commit(); session['user_name']=name
         flash('Profile updated.','success'); return redirect(url_for('profile.index'))
     return render_template('profile/index.html',user=user)
+@profile_bp.get('/export.json')
+@login_required
+def export_data():
+    db=get_db(); user_id=session['user_id']
+    user=db.execute('SELECT name,email,created_at FROM users WHERE id=?',(user_id,)).fetchone()
+    wardrobe=db.execute('SELECT name,item_type,category,colour,season,notes,created_at FROM clothing_items WHERE user_id=? ORDER BY id',(user_id,)).fetchall()
+    wishlist=db.execute('SELECT name,notes,created_at FROM wishlist WHERE user_id=? ORDER BY id',(user_id,)).fetchall()
+    outfits=db.execute('SELECT id,name,notes,created_at FROM outfits WHERE user_id=? ORDER BY id',(user_id,)).fetchall()
+    outfit_data=[]
+    for outfit in outfits:
+        pieces=db.execute('SELECT c.name,c.item_type,c.category,c.colour FROM outfit_items oi JOIN clothing_items c ON c.id=oi.clothing_item_id WHERE oi.outfit_id=? AND c.user_id=? ORDER BY c.name',(outfit['id'],user_id)).fetchall()
+        outfit_data.append({'name':outfit['name'],'notes':outfit['notes'],'created_at':outfit['created_at'],'items':[dict(piece) for piece in pieces]})
+    payload={'profile':dict(user),'wardrobe':[dict(row) for row in wardrobe],'outfits':outfit_data,'wishlist':[dict(row) for row in wishlist]}
+    response=make_response(jsonify(payload))
+    response.headers['Content-Disposition']='attachment; filename=stylestack-personal-data.json'
+    return response
 @profile_bp.route('/password',methods=['POST'])
 @login_required
 def change_password():
