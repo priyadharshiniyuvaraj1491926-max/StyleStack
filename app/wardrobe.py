@@ -17,6 +17,31 @@ def index():
     items=db.execute(sql+' ORDER BY created_at DESC',args).fetchall()
     categories=db.execute("SELECT DISTINCT category FROM clothing_items WHERE user_id=? AND category<>'' ORDER BY category",(session['user_id'],)).fetchall()
     return render_template('wardrobe/index.html',items=items,categories=categories,q=q,selected_category=category)
+def valid_image_content(upload, extension):
+    header=upload.stream.read(12); upload.stream.seek(0)
+    if extension in ('jpg','jpeg'): return header.startswith(b'\xff\xd8\xff')
+    if extension=='png': return header.startswith(b'\x89PNG\r\n\x1a\n')
+    if extension=='webp': return len(header)>=12 and header[:4]==b'RIFF' and header[8:12]==b'WEBP'
+    return False
+@wardrobe_bp.post('/<int:item_id>/replace-image')
+@login_required
+def replace_image(item_id):
+    validate_csrf(); item=owned_item(item_id); upload=request.files.get('image')
+    if upload is None or not upload.filename:
+        flash('Choose a photo to upload.','error')
+        return redirect(url_for('wardrobe.index'))
+    safe=secure_filename(upload.filename); ext=safe.rsplit('.',1)[-1].lower() if '.' in safe else ''
+    if ext not in current_app.config['ALLOWED_IMAGE_EXTENSIONS'] or not valid_image_content(upload,ext):
+        flash('The uploaded file must be a valid PNG, JPG, JPEG or WEBP image.','error')
+        return redirect(url_for('wardrobe.index'))
+    filename=uuid.uuid4().hex+'.'+ext
+    upload.save(os.path.join(current_app.config['UPLOAD_FOLDER'],filename))
+    db=get_db(); db.execute('UPDATE clothing_items SET image_filename=? WHERE id=? AND user_id=?',(filename,item_id,session['user_id'])); db.commit()
+    if item['image_filename']:
+        try: os.remove(os.path.join(current_app.config['UPLOAD_FOLDER'],item['image_filename']))
+        except FileNotFoundError: pass
+    flash('Clothing photo replaced.','success')
+    return redirect(url_for('wardrobe.index'))
 @wardrobe_bp.route('/new',methods=['GET','POST'])
 @login_required
 def new():
