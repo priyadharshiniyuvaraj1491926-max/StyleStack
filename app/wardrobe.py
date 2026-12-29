@@ -21,12 +21,23 @@ def valid_image_content(upload, extension):
 @wardrobe_bp.get('/')
 @login_required
 def index():
-    db=get_db(); q=request.args.get('q','').strip(); category=request.args.get('category','').strip(); sql='SELECT * FROM clothing_items WHERE user_id=?'; args=[session['user_id']]
-    if q: sql+=' AND (name LIKE ? OR colour LIKE ? OR item_type LIKE ?)'; args.extend([f'%{q}%']*3)
-    if category: sql+=' AND category=?'; args.append(category)
-    items=db.execute(sql+' ORDER BY created_at DESC',args).fetchall()
-    categories=db.execute("SELECT DISTINCT category FROM clothing_items WHERE user_id=? AND category<>'' ORDER BY category",(session['user_id'],)).fetchall()
-    return render_template('wardrobe/index.html',items=items,categories=categories,q=q,selected_category=category)
+    db=get_db(); q=request.args.get('q','').strip()
+    filters={key:request.args.get(key,'').strip() for key in ('category','item_type','colour','season')}
+    sql='SELECT * FROM clothing_items WHERE user_id=?'; args=[session['user_id']]
+    if q:
+        sql+=' AND (name LIKE ? OR colour LIKE ? OR item_type LIKE ? OR notes LIKE ?)'
+        args.extend([f'%{q}%']*4)
+    for column,value in filters.items():
+        if value:
+            sql+=f' AND {column}=?'; args.append(value)
+    sort=request.args.get('sort','newest')
+    ordering={'newest':'created_at DESC, id DESC','oldest':'created_at ASC, id ASC','name':'name COLLATE NOCASE ASC','name_desc':'name COLLATE NOCASE DESC'}
+    sql+=' ORDER BY '+ordering.get(sort,ordering['newest'])
+    items=db.execute(sql,args).fetchall()
+    options={}
+    for column in ('category','item_type','colour','season'):
+        options[column]=db.execute(f"SELECT DISTINCT {column} AS value FROM clothing_items WHERE user_id=? AND {column}<>'' ORDER BY {column} COLLATE NOCASE",(session['user_id'],)).fetchall()
+    return render_template('wardrobe/index.html',items=items,q=q,filters=filters,options=options,sort=sort)
 @wardrobe_bp.get('/<int:item_id>')
 @login_required
 def detail(item_id):
