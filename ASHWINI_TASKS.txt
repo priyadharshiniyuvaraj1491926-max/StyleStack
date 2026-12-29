@@ -1,0 +1,105 @@
+STYLES STACK — DIGITAL WARDROBE
+===============================
+
+PROJECT GOAL
+Build a complete, responsive Digital Wardrobe web application. Users can register,
+manage a personal clothing collection, create outfits, schedule outfits, track wear
+history and laundry, save favourites, and manage a wishlist. Administrators can
+manage users and categories and view real usage analytics and reports.
+
+MANDATORY STACK AND RESTRICTIONS
+- Python + Flask backend, Jinja2 templates, HTML5, CSS3, vanilla JavaScript.
+- SQLite database; use parameterized SQL or the team's agreed ORM consistently.
+- Server-rendered pages and normal HTML form submissions.
+- Store uploaded clothing photos locally in the application upload directory.
+- NO external APIs/integrations, NO React, NO Node.js backend, NO Axios, NO Fetch.
+- No fake/sample dashboard counts in the final application. Show real database data.
+- Responsive desktop/mobile UI, accessible labels, clear validation and empty states.
+
+TEAM WORKFLOW
+- Work only in your assigned modules; coordinate before editing shared files.
+- Use feature branches and focused pull requests (PRs) into main. Do not push directly
+  to main. Pull/rebase the latest main before starting each new feature.
+- Each member target: 30 meaningful commits AND 30 meaningful PRs (90/90 team target).
+- Each commit must be a coherent change. Each PR must deliver a distinct working
+  improvement with tests and a clear description. Never split trivial/duplicate edits
+  just to inflate counts. Counts are only complete when visible on GitHub.
+- Every UI PR should include screenshots; every PR should state tests run and results.
+
+SHARED ENGINEERING AND SECURITY RULES
+- Agree on app factory, configuration, database/session handling and shared model
+  conventions before parallel implementation.
+- Hash passwords securely; never store plaintext passwords or secrets in Git.
+- Enforce login, record ownership and admin authorization on the server.
+- Validate all submitted fields server-side; use CSRF protection on state-changing forms.
+- Escape user-provided content; validate image extension, MIME type and file size;
+  generate safe unique filenames and prevent path traversal.
+- Use database constraints/transactions where appropriate; handle missing records safely.
+- Test valid, invalid, unauthorized, boundary and empty-data cases.
+- Keep README setup, database initialization, test and run instructions updated.
+- Integrate the three modules and verify navigation, database relationships and flows.
+
+OWNER: ASHWINI
+==============
+ROLE: Outfit calendar/planner, outfit history, favourites, laundry tracking and
+wear-related user workflows.
+
+30 IMPLEMENTATION TASKS
+-----------------------
+01. Agree with Priya on saved-outfit and wardrobe-item model relationships.
+02. Design calendar schedule model linked to the authenticated user and saved outfit.
+03. Add calendar routes with login protection and ownership checks.
+04. Build responsive monthly calendar page and navigation entry.
+05. Implement monthly calendar grid with correct month boundaries.
+06. Add previous/next month navigation and selected-date state.
+07. Build selected-day details and empty states.
+08. Implement scheduling a saved outfit for a chosen date.
+09. Prevent duplicate/conflicting schedule entries and validate dates.
+10. Implement editing an existing scheduled outfit.
+11. Implement removing a scheduled outfit safely.
+12. Add weekly calendar view and switch between week/month.
+13. Add schedule filters and clear visual indicators for planned days.
+14. Design outfit wear-history model and database relationships.
+15. Build outfit history page for the signed-in user.
+16. Implement marking a saved outfit as worn on a selected date.
+17. Record worn date and relevant outfit snapshot/reference safely.
+18. Display worn outfit details and linked clothing items.
+19. Add history filters by date range.
+20. Add history filters by outfit and pagination for long histories.
+21. Design favourites relationship/table with uniqueness constraints.
+22. Implement add-to-favourites and remove-from-favourites actions.
+23. Build favourites listing page with useful empty state.
+24. Show favourite status on outfit cards and prevent duplicate favourites.
+25. Add favourites sorting and filtering.
+26. Design laundry status tracking for wardrobe items (e.g. clean, worn, laundry).
+27. Implement secure item laundry-status updates with ownership checks.
+28. Build laundry tracking page with status filters and item details.
+29. Add in-app overdue/reminder indicators and integrate wear events with laundry
+    status where appropriate; no email, push or external notification service.
+30. Add comprehensive tests, documentation and integration fixes for calendar,
+    history, favourites and laundry; provide screenshots for UI changes.
+
+OWNED MODULES / FILE AREAS
+--------------------------
+Suggested: app/calendar/, app/history/, app/favourites/, app/laundry/,
+templates/calendar/, templates/history/, templates/favourites/, templates/laundry/,
+static assets for these screens and tests/test_calendar*, test_history*,
+test_favourites*, test_laundry*.
+Suggested branch prefix: ashwini/
+Suggested commit prefixes: feat(ashwini):, fix(ashwini):, test(ashwini):, docs(ashwini):
+
+DEPENDENCIES / HANDOFFS
+-----------------------
+- Priya owns authentication, wardrobe items and saved outfit creation. Use the agreed
+  models/services; do not duplicate those features or change their schema unilaterally.
+- Calendar, history and favourites records must be scoped to the signed-in user.
+- Coordinate with Dhivya if analytics needs aggregate schedule/wear data; expose queries
+  through agreed services and do not edit admin dashboard files.
+- Do not modify Priya's auth/wardrobe/outfit-creator or Dhivya's admin modules except
+  by an agreed shared contract or reviewed integration PR.
+
+DEFINITION OF DONE
+------------------
+All 30 items implemented with persistent SQLite records, correct user ownership,
+date/duplicate validation, responsive pages, tests, documentation and integration.
+No mock calendar events or placeholder actions.
