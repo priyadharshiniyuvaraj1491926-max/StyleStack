@@ -50,4 +50,4 @@ def login():
     return redirect(url_for('wardrobe.index'))
 @auth_bp.post('/logout')
 def logout():
-    validate_csrf(); session.clear(); return redirect(url_for('auth.login'))
+    validate_csrf(); session.clear(); csrf_token(); return redirect(url_for('auth.login'))
