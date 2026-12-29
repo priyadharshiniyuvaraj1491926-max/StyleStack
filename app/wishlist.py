@@ -1,4 +1,6 @@
-from flask import Blueprint, render_template, request, redirect, url_for, flash, session, abort
+import csv
+from io import StringIO
+from flask import Blueprint, render_template, request, redirect, url_for, flash, session, abort, Response
 from .db import get_db
 from .security import login_required, validate_csrf
 wishlist_bp=Blueprint('wishlist',__name__,url_prefix='/wishlist')
@@ -6,6 +8,21 @@ def owned_item(item_id):
     item=get_db().execute('SELECT * FROM wishlist WHERE id=? AND user_id=?',(item_id,session['user_id'])).fetchone()
     if item is None: abort(404)
     return item
+import csv
+from io import StringIO
+from flask import Response
+
+def csv_safe(value):
+    text='' if value is None else str(value)
+    return "'"+text if text.startswith(('=','+','-','@','\t','\r')) else text
+@wishlist_bp.get('/export.csv')
+@login_required
+def export_csv():
+    rows=get_db().execute('SELECT name,notes,created_at FROM wishlist WHERE user_id=? ORDER BY created_at DESC',(session['user_id'],)).fetchall()
+    output=StringIO(newline=''); writer=csv.writer(output)
+    writer.writerow(['Item','Notes','Created'])
+    for row in rows: writer.writerow([csv_safe(row[key]) for key in ('name','notes','created_at')])
+    return Response(output.getvalue(),mimetype='text/csv',headers={'Content-Disposition':'attachment; filename=stylestack-wishlist.csv'})
 @wishlist_bp.route('/',methods=['GET','POST'])
 @login_required
 def index():
