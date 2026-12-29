@@ -1,4 +1,5 @@
-import os, uuid
+import os, uuid, csv
+from io import StringIO
 from flask import Blueprint, render_template, request, redirect, url_for, flash, current_app, abort, send_from_directory, session
 from werkzeug.utils import secure_filename
 from .db import get_db
@@ -17,6 +18,20 @@ def index():
     items=db.execute(sql+' ORDER BY created_at DESC',args).fetchall()
     categories=db.execute("SELECT DISTINCT category FROM clothing_items WHERE user_id=? AND category<>'' ORDER BY category",(session['user_id'],)).fetchall()
     return render_template('wardrobe/index.html',items=items,categories=categories,q=q,selected_category=category)
+def csv_safe(value):
+    text='' if value is None else str(value)
+    return "'"+text if text.startswith(('=','+','-','@','\t','\r')) else text
+@wardrobe_bp.get('/export.csv')
+@login_required
+def export_csv():
+    rows=get_db().execute('SELECT name,item_type,category,colour,season,notes,created_at FROM clothing_items WHERE user_id=? ORDER BY created_at DESC',(session['user_id'],)).fetchall()
+    output=StringIO(newline='')
+    writer=csv.writer(output)
+    writer.writerow(['Name','Type','Category','Colour','Season','Notes','Created'])
+    for row in rows:
+        writer.writerow([csv_safe(row[key]) for key in ('name','item_type','category','colour','season','notes','created_at')])
+    from flask import Response
+    return Response(output.getvalue(),mimetype='text/csv',headers={'Content-Disposition':'attachment; filename=stylestack-wardrobe.csv'})
 @wardrobe_bp.route('/new',methods=['GET','POST'])
 @login_required
 def new():
