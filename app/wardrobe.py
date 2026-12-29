@@ -38,6 +38,20 @@ def image(filename):
     row=get_db().execute('SELECT id FROM clothing_items WHERE user_id=? AND image_filename=?',(session['user_id'],filename)).fetchone()
     if not row: abort(404)
     return send_from_directory(current_app.config['UPLOAD_FOLDER'],filename)
+@wardrobe_bp.post('/<int:item_id>/remove-image')
+@login_required
+def remove_image(item_id):
+    validate_csrf(); item=owned_item(item_id)
+    if not item['image_filename']:
+        flash('This item has no photo to remove.','error')
+        return redirect(url_for('wardrobe.index'))
+    db=get_db()
+    db.execute('UPDATE clothing_items SET image_filename=NULL WHERE id=? AND user_id=?',(item_id,session['user_id']))
+    db.commit()
+    try: os.remove(os.path.join(current_app.config['UPLOAD_FOLDER'],item['image_filename']))
+    except FileNotFoundError: pass
+    flash('Clothing photo removed.','success')
+    return redirect(url_for('wardrobe.index'))
 @wardrobe_bp.post('/<int:item_id>/delete')
 @login_required
 def delete(item_id):
