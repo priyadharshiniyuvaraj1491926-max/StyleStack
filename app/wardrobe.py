@@ -1,4 +1,4 @@
-import os, uuid, csv
+import os, uuid, csv, shutil
 from io import StringIO
 from flask import Blueprint, render_template, request, redirect, url_for, flash, current_app, abort, send_from_directory, session
 from werkzeug.utils import secure_filename
@@ -137,6 +137,20 @@ def remove_image(item_id):
     try: os.remove(os.path.join(current_app.config['UPLOAD_FOLDER'],item['image_filename']))
     except FileNotFoundError: pass
     flash('Clothing photo removed.','success')
+    return redirect(url_for('wardrobe.index'))
+@wardrobe_bp.post('/<int:item_id>/duplicate')
+@login_required
+def duplicate(item_id):
+    validate_csrf(); item=owned_item(item_id); db=get_db(); new_image=None
+    if item['image_filename']:
+        source=os.path.join(current_app.config['UPLOAD_FOLDER'],item['image_filename'])
+        if os.path.isfile(source):
+            extension=item['image_filename'].rsplit('.',1)[-1].lower()
+            new_image=uuid.uuid4().hex+'.'+extension
+            shutil.copyfile(source,os.path.join(current_app.config['UPLOAD_FOLDER'],new_image))
+    db.execute('INSERT INTO clothing_items(user_id,name,item_type,category,colour,season,notes,image_filename) VALUES(?,?,?,?,?,?,?,?)',
+        (session['user_id'],item['name'][:91]+' (copy)',item['item_type'],item['category'],item['colour'],item['season'],item['notes'],new_image))
+    db.commit(); flash('Clothing item duplicated.','success')
     return redirect(url_for('wardrobe.index'))
 @wardrobe_bp.post('/<int:item_id>/delete')
 @login_required
