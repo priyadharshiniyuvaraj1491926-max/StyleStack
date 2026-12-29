@@ -8,7 +8,7 @@ from .profile import profile_bp
 from .wishlist import wishlist_bp
 
 def create_app(test_config=None):
-    app = Flask(__name__, instance_relative_config=True)
+    app = Flask(__name__, instance_relative_config=True, template_folder='../templates', static_folder='../static')
     app.config.from_mapping(SECRET_KEY=os.environ.get('SECRET_KEY', 'dev-only-change-this-key'), DATABASE=os.path.join(app.instance_path, 'stylesstack.sqlite3'), UPLOAD_FOLDER=os.path.join(app.instance_path, 'uploads'), MAX_CONTENT_LENGTH=5 * 1024 * 1024, ALLOWED_IMAGE_EXTENSIONS={'png','jpg','jpeg','webp'})
     if test_config: app.config.update(test_config)
     os.makedirs(app.instance_path, exist_ok=True)
