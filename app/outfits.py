@@ -1,4 +1,6 @@
-from flask import Blueprint, render_template, request, redirect, url_for, flash, abort, session
+import csv
+from io import StringIO
+from flask import Blueprint, render_template, request, redirect, url_for, flash, abort, session, Response
 from .db import get_db
 from .security import login_required, validate_csrf
 outfits_bp=Blueprint('outfits',__name__,url_prefix='/outfits')
@@ -27,6 +29,17 @@ def detail(outfit_id):
     if outfit is None: abort(404)
     items=db.execute('SELECT c.* FROM clothing_items c JOIN outfit_items oi ON oi.clothing_item_id=c.id WHERE oi.outfit_id=? AND c.user_id=? ORDER BY c.name',(outfit_id,session['user_id'])).fetchall()
     return render_template('outfits/detail.html',outfit=outfit,items=items)
+def csv_safe(value):
+    text='' if value is None else str(value)
+    return "'"+text if text.startswith(('=','+','-','@','\t','\r')) else text
+@outfits_bp.get('/export.csv')
+@login_required
+def export_csv():
+    rows=get_db().execute('SELECT o.name,o.notes,o.created_at,COALESCE(GROUP_CONCAT(c.name, ", "), "") AS pieces FROM outfits o LEFT JOIN outfit_items oi ON oi.outfit_id=o.id LEFT JOIN clothing_items c ON c.id=oi.clothing_item_id AND c.user_id=o.user_id WHERE o.user_id=? GROUP BY o.id ORDER BY o.created_at DESC',(session['user_id'],)).fetchall()
+    output=StringIO(newline=''); writer=csv.writer(output)
+    writer.writerow(['Outfit','Notes','Clothing pieces','Created'])
+    for row in rows: writer.writerow([csv_safe(row[key]) for key in ('name','notes','pieces','created_at')])
+    return Response(output.getvalue(),mimetype='text/csv',headers={'Content-Disposition':'attachment; filename=stylestack-outfits.csv'})
 @outfits_bp.route('/new',methods=['GET','POST'])
 @login_required
 def new():
