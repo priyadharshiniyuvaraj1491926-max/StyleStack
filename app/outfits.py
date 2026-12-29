@@ -19,6 +19,14 @@ def selected_owned_ids(db, raw_ids):
 def index():
     rows=get_db().execute('SELECT * FROM outfits WHERE user_id=? ORDER BY created_at DESC',(session['user_id'],)).fetchall()
     return render_template('outfits/index.html',outfits=rows)
+@outfits_bp.get('/<int:outfit_id>')
+@login_required
+def detail(outfit_id):
+    db=get_db()
+    outfit=db.execute('SELECT * FROM outfits WHERE id=? AND user_id=?',(outfit_id,session['user_id'])).fetchone()
+    if outfit is None: abort(404)
+    items=db.execute('SELECT c.* FROM clothing_items c JOIN outfit_items oi ON oi.clothing_item_id=c.id WHERE oi.outfit_id=? AND c.user_id=? ORDER BY c.name',(outfit_id,session['user_id'])).fetchall()
+    return render_template('outfits/detail.html',outfit=outfit,items=items)
 @outfits_bp.route('/new',methods=['GET','POST'])
 @login_required
 def new():
