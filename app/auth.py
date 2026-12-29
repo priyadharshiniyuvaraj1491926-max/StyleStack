@@ -1,3 +1,4 @@
+from datetime import datetime, timedelta, timezone
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session
 from werkzeug.security import generate_password_hash, check_password_hash
 from .db import get_db
@@ -26,9 +27,25 @@ def register():
 def login():
     if request.method == 'GET': return render_template('auth/login.html')
     validate_csrf(); email=request.form.get('email','').strip().lower(); password=request.form.get('password','')
-    user=get_db().execute('SELECT * FROM users WHERE email=?',(email,)).fetchone()
+    db=get_db(); ip=request.remote_addr or 'unknown'; now=datetime.now(timezone.utc)
+    attempt=db.execute('SELECT attempts,window_started_at,locked_until FROM login_attempts WHERE ip_address=?',(ip,)).fetchone()
+    if attempt and attempt['locked_until'] and datetime.fromisoformat(attempt['locked_until'])>now:
+        flash('Too many login attempts. Try again in 15 minutes.','error')
+        return render_template('auth/login.html',email=email),429
+    if attempt and now-datetime.fromisoformat(attempt['window_started_at'])>timedelta(minutes=15):
+        db.execute('DELETE FROM login_attempts WHERE ip_address=?',(ip,)); db.commit(); attempt=None
+    user=db.execute('SELECT * FROM users WHERE email=?',(email,)).fetchone()
     if not user or not check_password_hash(user['password_hash'],password):
-        flash('Email or password is incorrect.','error'); return render_template('auth/login.html',email=email),401
+        if attempt is None:
+            db.execute('INSERT INTO login_attempts(ip_address,attempts,window_started_at) VALUES(?,?,?)',(ip,1,now.isoformat()))
+        else:
+            count=attempt['attempts']+1
+            locked=(now+timedelta(minutes=15)).isoformat() if count>=5 else None
+            db.execute('UPDATE login_attempts SET attempts=?,locked_until=? WHERE ip_address=?',(count,locked,ip))
+        db.commit()
+        flash('Email or password is incorrect.','error')
+        return render_template('auth/login.html',email=email),401
+    db.execute('DELETE FROM login_attempts WHERE ip_address=?',(ip,)); db.commit()
     session.clear(); session['user_id']=user['id']; session['user_name']=user['name']
     return redirect(url_for('wardrobe.index'))
 @auth_bp.post('/logout')
