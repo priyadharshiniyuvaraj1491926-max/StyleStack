@@ -14,7 +14,7 @@ def register():
     errors=[]
     if not 2 <= len(name) <= 80: errors.append('Name must be 2–80 characters.')
     if '@' not in email or len(email)>254: errors.append('Enter a valid email address.')
-    if len(password)<8: errors.append('Password must contain at least 8 characters.')
+    if len(password)<10: errors.append('Password must contain at least 10 characters.')
     db=get_db()
     if not errors and db.execute('SELECT id FROM users WHERE email=?',(email,)).fetchone(): errors.append('An account with this email already exists.')
     if errors:
