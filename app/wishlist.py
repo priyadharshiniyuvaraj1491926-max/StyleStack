@@ -2,6 +2,10 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash,
 from .db import get_db
 from .security import login_required, validate_csrf
 wishlist_bp=Blueprint('wishlist',__name__,url_prefix='/wishlist')
+def owned_item(item_id):
+    item=get_db().execute('SELECT * FROM wishlist WHERE id=? AND user_id=?',(item_id,session['user_id'])).fetchone()
+    if item is None: abort(404)
+    return item
 @wishlist_bp.route('/',methods=['GET','POST'])
 @login_required
 def index():
@@ -12,6 +16,17 @@ def index():
         db.execute('INSERT INTO wishlist(user_id,name,notes) VALUES(?,?,?)',(session['user_id'],name,notes[:500])); db.commit(); flash('Wishlist item added.','success'); return redirect(url_for('wishlist.index'))
     items=db.execute('SELECT * FROM wishlist WHERE user_id=? ORDER BY created_at DESC',(session['user_id'],)).fetchall()
     return render_template('wishlist/index.html',items=items)
+@wishlist_bp.route('/<int:item_id>/edit',methods=['GET','POST'])
+@login_required
+def edit(item_id):
+    item=owned_item(item_id)
+    if request.method=='GET': return render_template('wishlist/edit.html',item=item)
+    validate_csrf(); name=request.form.get('name','').strip(); notes=request.form.get('notes','').strip()
+    if not name or len(name)>100:
+        flash('Wishlist item name is required.','error')
+        return render_template('wishlist/edit.html',item=item),400
+    db=get_db(); db.execute('UPDATE wishlist SET name=?,notes=? WHERE id=? AND user_id=?',(name,notes[:500],item_id,session['user_id']))
+    db.commit(); flash('Wishlist item updated.','success'); return redirect(url_for('wishlist.index'))
 @wishlist_bp.post('/<int:item_id>/delete')
 @login_required
 def delete(item_id):
