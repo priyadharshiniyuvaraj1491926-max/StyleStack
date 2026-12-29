@@ -10,7 +10,7 @@ def test_wardrobe_create_filter_and_delete(client):
     page=client.get('/wardrobe/?q=Linen&category=Casual')
     assert page.status_code==200 and b'Linen Shirt' in page.data
     from app.db import get_db
-    item=get_db().execute('SELECT id FROM clothing_items').fetchone()
+    with client.application.app_context(): item=get_db().execute('SELECT id FROM clothing_items').fetchone()
     response=client.post(f'/wardrobe/{item[0]}/delete',data={'_csrf_token':csrf(client)})
     assert response.status_code==302 and b'Linen Shirt' not in client.get('/wardrobe/').data
 
