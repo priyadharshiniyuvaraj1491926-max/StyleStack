@@ -28,6 +28,7 @@ def test_owner_can_duplicate_outfit_with_all_items(client):
 
 def test_user_cannot_duplicate_another_users_outfit(client):
     assert register(client, 'duplicate-owner@example.com').status_code == 302
+    client.post('/wardrobe/new', data={'_csrf_token': csrf(client), 'name': 'Private top', 'item_type': 'Top'})
     client.post('/outfits/new', data={'_csrf_token': csrf(client), 'name': 'Private look', 'item_ids': ['1']})
     from app.db import get_db
     with client.application.app_context():
