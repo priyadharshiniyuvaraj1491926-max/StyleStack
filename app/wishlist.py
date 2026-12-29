@@ -14,8 +14,10 @@ def index():
         validate_csrf(); name=request.form.get('name','').strip(); notes=request.form.get('notes','').strip()
         if not name or len(name)>100: flash('Wishlist item name is required.','error'); return redirect(url_for('wishlist.index'))
         db.execute('INSERT INTO wishlist(user_id,name,notes) VALUES(?,?,?)',(session['user_id'],name,notes[:500])); db.commit(); flash('Wishlist item added.','success'); return redirect(url_for('wishlist.index'))
-    items=db.execute('SELECT * FROM wishlist WHERE user_id=? ORDER BY created_at DESC',(session['user_id'],)).fetchall()
-    return render_template('wishlist/index.html',items=items)
+    q=request.args.get('q','').strip(); sql='SELECT * FROM wishlist WHERE user_id=?'; args=[session['user_id']]
+    if q: sql+=' AND (name LIKE ? OR notes LIKE ?)'; args.extend([f'%{q}%']*2)
+    items=db.execute(sql+' ORDER BY created_at DESC',args).fetchall()
+    return render_template('wishlist/index.html',items=items,q=q)
 @wishlist_bp.route('/<int:item_id>/edit',methods=['GET','POST'])
 @login_required
 def edit(item_id):
