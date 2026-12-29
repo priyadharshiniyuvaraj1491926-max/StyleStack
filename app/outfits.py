@@ -19,8 +19,12 @@ def selected_owned_ids(db, raw_ids):
 @outfits_bp.get('/')
 @login_required
 def index():
-    rows=get_db().execute('SELECT * FROM outfits WHERE user_id=? ORDER BY created_at DESC',(session['user_id'],)).fetchall()
-    return render_template('outfits/index.html',outfits=rows)
+    q=request.args.get('q','').strip()
+    sql='SELECT * FROM outfits WHERE user_id=?'; args=[session['user_id']]
+    if q:
+        sql+=' AND (name LIKE ? OR notes LIKE ?)'; args.extend([f'%{q}%']*2)
+    rows=get_db().execute(sql+' ORDER BY created_at DESC',args).fetchall()
+    return render_template('outfits/index.html',outfits=rows,q=q)
 @outfits_bp.get('/<int:outfit_id>')
 @login_required
 def detail(outfit_id):
