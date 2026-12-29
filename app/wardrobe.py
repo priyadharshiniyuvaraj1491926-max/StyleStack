@@ -32,6 +32,21 @@ def new():
         filename=uuid.uuid4().hex+'.'+ext; image.save(os.path.join(current_app.config['UPLOAD_FOLDER'],filename))
     db=get_db(); db.execute('INSERT INTO clothing_items(user_id,name,item_type,category,colour,season,notes,image_filename) VALUES(?,?,?,?,?,?,?,?)',(session['user_id'],name,item_type,request.form.get('category','').strip()[:60],request.form.get('colour','').strip()[:40],request.form.get('season','').strip()[:40],request.form.get('notes','').strip()[:500],filename)); db.commit()
     flash('Clothing item added.','success'); return redirect(url_for('wardrobe.index'))
+@wardrobe_bp.route('/<int:item_id>/edit',methods=['GET','POST'])
+@login_required
+def edit(item_id):
+    item=owned_item(item_id)
+    if request.method=='GET': return render_template('wardrobe/edit.html',item=item)
+    validate_csrf()
+    name=request.form.get('name','').strip(); item_type=request.form.get('item_type','').strip()
+    if not name or len(name)>100 or not item_type or len(item_type)>50:
+        flash('Name and item type are required.','error')
+        return render_template('wardrobe/edit.html',item=item),400
+    db=get_db()
+    db.execute('UPDATE clothing_items SET name=?,item_type=?,category=?,colour=?,season=?,notes=? WHERE id=? AND user_id=?',
+        (name,item_type,request.form.get('category','').strip()[:60],request.form.get('colour','').strip()[:40],request.form.get('season','').strip()[:40],request.form.get('notes','').strip()[:500],item_id,session['user_id']))
+    db.commit(); flash('Clothing item updated.','success')
+    return redirect(url_for('wardrobe.index'))
 @wardrobe_bp.get('/image/<filename>')
 @login_required
 def image(filename):
