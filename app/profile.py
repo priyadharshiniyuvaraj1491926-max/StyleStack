@@ -16,6 +16,20 @@ def index():
         db.execute('UPDATE users SET name=?,email=? WHERE id=?',(name,email,session['user_id'])); db.commit(); session['user_name']=name
         flash('Profile updated.','success'); return redirect(url_for('profile.index'))
     return render_template('profile/index.html',user=user)
+@profile_bp.post('/delete-account')
+@login_required
+def delete_account():
+    validate_csrf(); db=get_db()
+    user=db.execute('SELECT password_hash FROM users WHERE id=?',(session['user_id'],)).fetchone()
+    password=request.form.get('current_password','')
+    confirmation=request.form.get('confirmation','')
+    if not check_password_hash(user['password_hash'],password) or confirmation!='DELETE':
+        flash('Account deletion requires your current password and the exact confirmation word.','error')
+        return redirect(url_for('profile.index'))
+    db.execute('DELETE FROM users WHERE id=?',(session['user_id'],)); db.commit()
+    session.clear()
+    flash('Your account and associated data have been deleted.','success')
+    return redirect(url_for('auth.login'))
 @profile_bp.route('/password',methods=['POST'])
 @login_required
 def change_password():
