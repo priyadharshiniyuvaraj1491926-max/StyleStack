@@ -20,8 +20,14 @@ def index():
 @login_required
 def change_password():
     validate_csrf(); db=get_db(); user=db.execute('SELECT password_hash FROM users WHERE id=?',(session['user_id'],)).fetchone()
-    current=request.form.get('current_password',''); new=request.form.get('new_password','')
-    if not check_password_hash(user['password_hash'],current) or len(new)<8:
-        flash('Current password is incorrect or the new password is too short.','error'); return redirect(url_for('profile.index'))
+    current=request.form.get('current_password',''); new=request.form.get('new_password',''); confirm=request.form.get('confirm_password','')
+    if not check_password_hash(user['password_hash'],current):
+        flash('Current password is incorrect.','error'); return redirect(url_for('profile.index'))
+    if len(new)<10:
+        flash('New password must contain at least 10 characters.','error'); return redirect(url_for('profile.index'))
+    if new!=confirm:
+        flash('New password and confirmation do not match.','error'); return redirect(url_for('profile.index'))
+    if check_password_hash(user['password_hash'],new):
+        flash('Choose a password different from your current password.','error'); return redirect(url_for('profile.index'))
     db.execute('UPDATE users SET password_hash=? WHERE id=?',(generate_password_hash(new),session['user_id'])); db.commit()
     flash('Password changed successfully.','success'); return redirect(url_for('profile.index'))
