@@ -8,6 +8,7 @@ def register(client, email):
 
 def test_outfit_sort_orders_by_name(client):
     assert register(client, 'outfit-sort@example.com').status_code == 302
+    client.post('/wardrobe/new', data={'_csrf_token': csrf(client), 'name': 'Test shirt', 'item_type': 'Top'})
     client.post('/outfits/new', data={'_csrf_token': csrf(client), 'name': 'Zulu look', 'item_ids': ['1']})
     client.post('/outfits/new', data={'_csrf_token': csrf(client), 'name': 'Alpha look', 'item_ids': ['1']})
     response = client.get('/outfits/?sort=name')
