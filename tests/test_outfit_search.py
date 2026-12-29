@@ -11,6 +11,7 @@ def register(client, email):
 
 def test_outfit_search_matches_name_and_notes(client):
     assert register(client, 'outfit-search@example.com').status_code == 302
+    client.post('/wardrobe/new', data={'_csrf_token': csrf(client), 'name': 'Test shirt', 'item_type': 'Top'})
     client.post('/outfits/new', data={
         '_csrf_token': csrf(client), 'name': 'Beach day',
         'notes': 'Light and breezy', 'item_ids': ['1']
