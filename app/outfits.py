@@ -5,8 +5,10 @@ outfits_bp=Blueprint('outfits',__name__,url_prefix='/outfits')
 @outfits_bp.get('/')
 @login_required
 def index():
-    rows=get_db().execute('SELECT * FROM outfits WHERE user_id=? ORDER BY created_at DESC',(session['user_id'],)).fetchall()
-    return render_template('outfits/index.html',outfits=rows)
+    sort=request.args.get('sort','newest')
+    ordering={'newest':'created_at DESC, id DESC','oldest':'created_at ASC, id ASC','name':'name COLLATE NOCASE ASC'}
+    rows=get_db().execute('SELECT * FROM outfits WHERE user_id=? ORDER BY '+ordering.get(sort,ordering['newest']),(session['user_id'],)).fetchall()
+    return render_template('outfits/index.html',outfits=rows,sort=sort)
 @outfits_bp.route('/new',methods=['GET','POST'])
 @login_required
 def new():
