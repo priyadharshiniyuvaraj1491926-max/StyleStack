@@ -1,0 +1,167 @@
+STYLES STACK - DIGITAL WARDROBE
+================================
+
+PROJECT RULES
+-------------
+Stack: Python Flask, Jinja2, HTML5, CSS3, vanilla JavaScript, SQLite.
+Architecture: Server-rendered Flask pages and normal HTML form submissions.
+No external APIs, no third-party API integrations, no React, no Node.js backend,
+no Axios, and no Fetch calls.
+Images: Store uploaded clothing images locally in the application's upload folder.
+Database: SQLite. Use parameterized queries / SQLAlchemy if the team agrees.
+Quality: Every feature must be implemented, tested, documented, and reviewed.
+Do not commit placeholder-only work, duplicate changes, generated noise, or empty PRs.
+Do not modify another member's assigned modules without coordinating first.
+Use feature branches and open focused PRs against main. Do not push directly to main.
+
+COMMIT AND PR TARGET
+--------------------
+Each member is responsible for 30 meaningful commits and 30 meaningful PRs.
+Team target: 90 meaningful commits and 90 PRs total.
+A commit must represent a coherent, reviewable change.
+A PR must contain a distinct, working improvement with an appropriate description
+and test evidence. Do not split trivial or identical changes merely to inflate counts.
+Keep PRs small, test them, and merge only after review.
+Track actual counts from GitHub; this file does not mark any work as completed.
+
+MEMBER 1: PRIYADHARSHINI
+------------------------
+Ownership: Authentication, personal wardrobe, clothing uploads, outfit creator.
+
+30 work items (each should be developed, tested, and submitted as its own focused PR):
+01. Initialize Flask application structure and configuration.
+02. Add SQLite database connection and schema initialization.
+03. Create shared base Jinja2 layout and navigation.
+04. Build responsive landing page.
+05. Create registration page UI and validation.
+06. Implement secure password hashing for registration.
+07. Implement registration duplicate-email handling.
+08. Create login page UI and validation.
+09. Implement login authentication and session handling.
+10. Add logout and session cleanup.
+11. Protect private wardrobe routes from anonymous access.
+12. Add user profile model and profile page.
+13. Implement profile update form and validation.
+14. Create wardrobe item database model/table.
+15. Build wardrobe listing page for the signed-in user.
+16. Add clothing item creation form.
+17. Add server-side validation for clothing item fields.
+18. Implement local clothing image upload.
+19. Validate image extension, MIME type, and file size.
+20. Add safe unique filenames and prevent path traversal.
+21. Implement clothing item detail page.
+22. Implement clothing item edit flow.
+23. Implement clothing item deletion with ownership checks.
+24. Add clothing category and season fields.
+25. Add wardrobe filtering by category and season.
+26. Add wardrobe search and sorting.
+27. Create outfit creator page and selection interface.
+28. Implement saving an outfit with selected wardrobe items.
+29. Add outfit detail/edit/delete with ownership checks.
+30. Add automated tests and documentation for Priyadharshini-owned features.
+
+Suggested branch prefix: priya/
+Suggested commit prefix: feat(priya): / test(priya): / docs(priya):
+Owned areas: app/auth/, app/wardrobe/, app/outfits/creator, templates/auth/,
+templates/wardrobe/, templates/outfits/creator, static/css/, static/js/,
+tests/test_auth*, tests/test_wardrobe*, tests/test_outfit_creator*.
+Coordinate shared files before changing them.
+
+MEMBER 2: ASHWINI
+-----------------
+Ownership: Outfit calendar, outfit history, favourites, laundry tracking.
+
+30 work items (each should be developed, tested, and submitted as its own focused PR):
+01. Define calendar feature data model and relationships.
+02. Create calendar page layout and navigation entry.
+03. Implement monthly calendar grid.
+04. Add previous/next month navigation.
+05. Add date selection and selected-day view.
+06. Implement assigning a saved outfit to a date.
+07. Prevent duplicate or conflicting schedule entries.
+08. Add edit scheduled outfit flow.
+09. Add remove scheduled outfit flow.
+10. Add weekly calendar view.
+11. Add calendar empty states and helpful messages.
+12. Create outfit history data model/query.
+13. Build outfit history page.
+14. Record an outfit as worn for a selected date.
+15. Show worn outfit details in history.
+16. Add history filtering by date range.
+17. Add history filtering by outfit.
+18. Add pagination for long outfit histories.
+19. Create favourites data model/relationship.
+20. Add and remove outfits from favourites.
+21. Build favourites listing page.
+22. Add favourite status to outfit cards.
+23. Prevent duplicate favourite records.
+24. Add favourites sorting and empty state.
+25. Create laundry tracking data model/statuses.
+26. Add laundry status update workflow.
+27. Build laundry tracking page.
+28. Add laundry filters by status and item.
+29. Add laundry reminders/overdue indicators within the app (no external service).
+30. Add automated tests and documentation for Ashwini-owned features.
+
+Suggested branch prefix: ashwini/
+Suggested commit prefix: feat(ashwini): / test(ashwini): / docs(ashwini):
+Owned areas: app/calendar/, app/history/, app/favourites/, app/laundry/,
+templates/calendar/, templates/history/, templates/favourites/, templates/laundry/,
+tests/test_calendar*, tests/test_history*, tests/test_favourites*, tests/test_laundry*.
+Coordinate shared files before changing them.
+
+MEMBER 3: DHIVYA
+----------------
+Ownership: Admin dashboard, clothing categories, analytics, user management.
+
+30 work items (each should be developed, tested, and submitted as its own focused PR):
+01. Define admin role/permission model with secure defaults.
+02. Add admin-only route guard/decorator.
+03. Create admin base layout and navigation.
+04. Build admin dashboard overview.
+05. Add dashboard summary counts from real database records.
+06. Add recent activity panel using actual stored data.
+07. Create clothing category management model/schema.
+08. Build category list page.
+09. Implement category creation.
+10. Implement category editing.
+11. Implement category deletion with dependency checks.
+12. Add category validation and duplicate prevention.
+13. Create user management list page.
+14. Add user search and filtering.
+15. Add user detail view for administrators.
+16. Implement activate/deactivate user controls.
+17. Prevent administrators from accidentally disabling their own account.
+18. Add safe role management with authorization checks.
+19. Add pagination to user management.
+20. Create analytics query/service layer.
+21. Add wardrobe item count analytics.
+22. Add category distribution analytics.
+23. Add outfit usage analytics.
+24. Add user activity trend analytics.
+25. Present analytics using local JavaScript/CSS charts (no external chart API).
+26. Add date-range filters to analytics.
+27. Add CSV export for appropriate admin reports.
+28. Add admin action audit log.
+29. Add automated authorization and admin feature tests.
+30. Document admin setup, permissions, analytics, and test procedures.
+
+Suggested branch prefix: dhivya/
+Suggested commit prefix: feat(dhivya): / test(dhivya): / docs(dhivya):
+Owned areas: app/admin/, app/analytics/, app/categories/, templates/admin/,
+tests/test_admin*, tests/test_analytics*, tests/test_categories*.
+Coordinate shared files before changing them.
+
+SHARED TEAM REQUIREMENTS
+------------------------
+- Agree on the application factory, config, database conventions, and shared models first.
+- Use environment variables for secrets; never commit credentials or real personal data.
+- Enforce user ownership checks on all user-facing records.
+- Enforce admin authorization on every admin endpoint, not only the UI.
+- Validate all form input on the server.
+- Use CSRF protection for state-changing forms.
+- Escape rendered user content and validate uploaded files.
+- Add tests for success, invalid input, unauthorized access, and edge cases.
+- Keep README setup instructions current; include database initialization and test commands.
+- Each PR must explain purpose, files changed, tests run, and screenshots for UI changes.
+- Never claim a PR/commit is complete until it exists on GitHub.
