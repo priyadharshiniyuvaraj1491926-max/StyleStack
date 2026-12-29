@@ -21,7 +21,7 @@ def register():
         for error in errors: flash(error,'error')
         return render_template('auth/register.html',name=name,email=email),400
     cur=db.execute('INSERT INTO users(name,email,password_hash) VALUES(?,?,?)',(name,email,generate_password_hash(password))); db.commit()
-    session.clear(); session['user_id']=cur.lastrowid; session['user_name']=name
+    session.clear(); session['user_id']=cur.lastrowid; session['user_name']=name; csrf_token()
     return redirect(url_for('wardrobe.index'))
 @auth_bp.route('/login', methods=['GET','POST'])
 def login():
@@ -46,7 +46,7 @@ def login():
         flash('Email or password is incorrect.','error')
         return render_template('auth/login.html',email=email),401
     db.execute('DELETE FROM login_attempts WHERE ip_address=?',(ip,)); db.commit()
-    session.clear(); session['user_id']=user['id']; session['user_name']=user['name']
+    session.clear(); session['user_id']=user['id']; session['user_name']=user['name']; csrf_token()
     return redirect(url_for('wardrobe.index'))
 @auth_bp.post('/logout')
 def logout():
