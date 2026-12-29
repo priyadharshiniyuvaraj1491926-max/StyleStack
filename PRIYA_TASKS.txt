@@ -1,0 +1,101 @@
+STYLES STACK — DIGITAL WARDROBE
+===============================
+
+PROJECT GOAL
+Build a complete, responsive Digital Wardrobe web application. Users can register,
+manage a personal clothing collection, create outfits, schedule outfits, track wear
+history and laundry, save favourites, and manage a wishlist. Administrators can
+manage users and categories and view real usage analytics and reports.
+
+MANDATORY STACK AND RESTRICTIONS
+- Python + Flask backend, Jinja2 templates, HTML5, CSS3, vanilla JavaScript.
+- SQLite database; use parameterized SQL or the team's agreed ORM consistently.
+- Server-rendered pages and normal HTML form submissions.
+- Store uploaded clothing photos locally in the application upload directory.
+- NO external APIs/integrations, NO React, NO Node.js backend, NO Axios, NO Fetch.
+- No fake/sample dashboard counts in the final application. Show real database data.
+- Responsive desktop/mobile UI, accessible labels, clear validation and empty states.
+
+TEAM WORKFLOW
+- Work only in your assigned modules; coordinate before editing shared files.
+- Use feature branches and focused pull requests (PRs) into main. Do not push directly
+  to main. Pull/rebase the latest main before starting each new feature.
+- Each member target: 30 meaningful commits AND 30 meaningful PRs (90/90 team target).
+- Each commit must be a coherent change. Each PR must deliver a distinct working
+  improvement with tests and a clear description. Never split trivial/duplicate edits
+  just to inflate counts. Counts are only complete when visible on GitHub.
+- Every UI PR should include screenshots; every PR should state tests run and results.
+
+SHARED ENGINEERING AND SECURITY RULES
+- Agree on app factory, configuration, database/session handling and shared model
+  conventions before parallel implementation.
+- Hash passwords securely; never store plaintext passwords or secrets in Git.
+- Enforce login, record ownership and admin authorization on the server.
+- Validate all submitted fields server-side; use CSRF protection on state-changing forms.
+- Escape user-provided content; validate image extension, MIME type and file size;
+  generate safe unique filenames and prevent path traversal.
+- Use database constraints/transactions where appropriate; handle missing records safely.
+- Test valid, invalid, unauthorized, boundary and empty-data cases.
+- Keep README setup, database initialization, test and run instructions updated.
+- Integrate the three modules and verify navigation, database relationships and flows.
+
+OWNER: PRIYADHARSHINI (PRIYA)
+=============================
+ROLE: Core application, account/profile, personal wardrobe, image uploads,
+outfit creation, wishlist and the user-facing foundation.
+
+30 IMPLEMENTATION TASKS
+-----------------------
+01. Establish Flask application factory, configuration and core package structure.
+02. Set up SQLite connection/ORM convention, initialization and migrations strategy.
+03. Create shared base Jinja2 layout, navigation, flash messages and footer.
+04. Build responsive public landing page and common design system.
+05. Implement registration form with server-side validation.
+06. Implement secure password hashing and account creation.
+07. Handle duplicate email, invalid fields and registration errors safely.
+08. Implement login form and authentication flow.
+09. Add secure session handling and login-required route protection.
+10. Implement logout and session cleanup.
+11. Create user profile model/relationship and profile page.
+12. Implement profile update form with validation and persistence.
+13. Add account settings and safe password-change flow.
+14. Define wardrobe clothing-item model and user ownership relationship.
+15. Build signed-in user's wardrobe listing page.
+16. Implement add-clothing form with name, type, category, colour, season and notes.
+17. Add server-side validation and helpful field-level error messages.
+18. Implement local clothing image upload and storage.
+19. Validate upload extension, MIME type, size and safe unique filename.
+20. Build clothing item detail page with image and metadata.
+21. Implement edit clothing item flow with ownership checks.
+22. Implement delete clothing item flow and safe local-file handling.
+23. Add category, season, colour and clothing-type metadata/filter controls.
+24. Implement wardrobe filtering by category, season, colour and type.
+25. Implement wardrobe keyword search, sorting and useful empty states.
+26. Build outfit creator UI to select items from the user's own wardrobe.
+27. Implement saving outfits and their clothing-item relationships in SQLite.
+28. Implement outfit detail, edit and delete with ownership checks.
+29. Implement personal wishlist (add, list, edit, remove wishlist entries) without APIs.
+30. Add comprehensive tests and documentation for Priya-owned modules; fix integration
+    defects in the core user flow and provide screenshots for UI changes.
+
+OWNED MODULES / FILE AREAS
+--------------------------
+Suggested: app/auth/, app/profile/, app/wardrobe/, app/outfits/creator,
+app/wishlist/, templates/auth/, templates/profile/, templates/wardrobe/,
+templates/outfits/creator/, templates/wishlist/, relevant static assets and tests.
+Suggested branch prefix: priya/
+Suggested commit prefixes: feat(priya):, fix(priya):, test(priya):, docs(priya):
+
+DEPENDENCIES / HANDOFFS
+-----------------------
+- Coordinate shared user, clothing-item and outfit models with Ashwini and Dhivya.
+- Provide stable outfit/item IDs and ownership-safe queries for Ashwini's calendar,
+  history, favourites and laundry features.
+- Provide category references compatible with Dhivya's admin category management.
+- Do not implement Ashwini's calendar/history/favourites/laundry or Dhivya's admin
+  dashboard/user-management modules; integrate through agreed shared models only.
+
+DEFINITION OF DONE
+------------------
+All 30 items implemented as real functionality, persisted in SQLite, validated,
+authorization-tested, documented and integrated. No placeholder buttons or mock data.
