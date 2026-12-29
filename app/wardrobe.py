@@ -117,6 +117,25 @@ def import_csv():
     db.executemany('INSERT INTO clothing_items(user_id,name,item_type,category,colour,season,notes) VALUES(?,?,?,?,?,?,?)',rows)
     db.commit(); flash(f'Imported {len(rows)} clothing item(s).','success')
     return redirect(url_for('wardrobe.index'))
+@wardrobe_bp.post('/<int:item_id>/replace-image')
+@login_required
+def replace_image(item_id):
+    validate_csrf(); item=owned_item(item_id); upload=request.files.get('image')
+    if upload is None or not upload.filename:
+        flash('Choose a photo to upload.','error')
+        return redirect(url_for('wardrobe.index'))
+    safe=secure_filename(upload.filename); ext=safe.rsplit('.',1)[-1].lower() if '.' in safe else ''
+    if ext not in current_app.config['ALLOWED_IMAGE_EXTENSIONS'] or not valid_image_content(upload,ext):
+        flash('The uploaded file must be a valid PNG, JPG, JPEG or WEBP image.','error')
+        return redirect(url_for('wardrobe.index'))
+    filename=uuid.uuid4().hex+'.'+ext
+    upload.save(os.path.join(current_app.config['UPLOAD_FOLDER'],filename))
+    db=get_db(); db.execute('UPDATE clothing_items SET image_filename=? WHERE id=? AND user_id=?',(filename,item_id,session['user_id'])); db.commit()
+    if item['image_filename']:
+        try: os.remove(os.path.join(current_app.config['UPLOAD_FOLDER'],item['image_filename']))
+        except FileNotFoundError: pass
+    flash('Clothing photo replaced.','success')
+    return redirect(url_for('wardrobe.index'))
 @wardrobe_bp.route('/new',methods=['GET','POST'])
 @login_required
 def new():
