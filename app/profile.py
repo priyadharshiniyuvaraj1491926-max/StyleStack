@@ -14,15 +14,16 @@ def valid_email(email):
 @login_required
 def index():
     db=get_db(); user=db.execute('SELECT id,name,email,password_hash FROM users WHERE id=?',(session['user_id'],)).fetchone()
+    counts={table:db.execute('SELECT COUNT(*) AS total FROM '+table+' WHERE user_id=?',(session['user_id'],)).fetchone()['total'] for table in ('clothing_items','outfits','wishlist')}
     if request.method=='POST':
         validate_csrf(); name=request.form.get('name','').strip(); email=request.form.get('email','').strip().lower()
         if not 2<=len(name)<=80 or not valid_email(email):
-            flash('Enter a valid name and email address.','error'); return render_template('profile/index.html',user=user),400
+            flash('Enter a valid name and email address.','error'); return render_template('profile/index.html',user=user,counts=counts),400
         duplicate=db.execute('SELECT id FROM users WHERE email=? AND id<>?',(email,session['user_id'])).fetchone()
         if duplicate: flash('That email is already in use.','error'); return render_template('profile/index.html',user=user),400
         db.execute('UPDATE users SET name=?,email=? WHERE id=?',(name,email,session['user_id'])); db.commit(); session['user_name']=name
         flash('Profile updated.','success'); return redirect(url_for('profile.index'))
-    return render_template('profile/index.html',user=user)
+    return render_template('profile/index.html',user=user,counts=counts)
 @profile_bp.get('/export.json')
 @login_required
 def export_data():
