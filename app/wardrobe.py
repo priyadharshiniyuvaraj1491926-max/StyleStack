@@ -17,6 +17,25 @@ def index():
     items=db.execute(sql+' ORDER BY created_at DESC',args).fetchall()
     categories=db.execute("SELECT DISTINCT category FROM clothing_items WHERE user_id=? AND category<>'' ORDER BY category",(session['user_id'],)).fetchall()
     return render_template('wardrobe/index.html',items=items,categories=categories,q=q,selected_category=category)
+@wardrobe_bp.post('/bulk-delete')
+@login_required
+def bulk_delete():
+    validate_csrf(); raw_ids=request.form.getlist('item_ids')
+    if not raw_ids:
+        flash('Select at least one clothing item.','error')
+        return redirect(url_for('wardrobe.index'))
+    try: ids=list(dict.fromkeys(int(value) for value in raw_ids))
+    except ValueError: abort(400)
+    db=get_db(); marks=','.join('?' for _ in ids)
+    rows=db.execute(f'SELECT id,image_filename FROM clothing_items WHERE user_id=? AND id IN ({marks})',[session['user_id'],*ids]).fetchall()
+    if len(rows)!=len(ids): abort(404)
+    db.execute(f'DELETE FROM clothing_items WHERE user_id=? AND id IN ({marks})',[session['user_id'],*ids]); db.commit()
+    for row in rows:
+        if row['image_filename']:
+            try: os.remove(os.path.join(current_app.config['UPLOAD_FOLDER'],row['image_filename']))
+            except FileNotFoundError: pass
+    flash(f'Deleted {len(rows)} clothing item(s).','success')
+    return redirect(url_for('wardrobe.index'))
 @wardrobe_bp.route('/new',methods=['GET','POST'])
 @login_required
 def new():
