@@ -18,7 +18,7 @@ def test_outfit_requires_owned_items(client):
     assert register(client,'outfit@example.com').status_code==302
     client.post('/wardrobe/new',data={'_csrf_token':csrf(client),'name':'Blue Jeans','item_type':'Bottom'})
     from app.db import get_db
-    item=get_db().execute('SELECT id FROM clothing_items').fetchone()
+    with client.application.app_context(): item=get_db().execute('SELECT id FROM clothing_items').fetchone()
     response=client.post('/outfits/new',data={'_csrf_token':csrf(client),'name':'Everyday','item_ids':[str(item[0])]})
     assert response.status_code==302
     assert b'Everyday' in client.get('/outfits/').data
