@@ -12,6 +12,21 @@ def index():
         db.execute('INSERT INTO wishlist(user_id,name,notes) VALUES(?,?,?)',(session['user_id'],name,notes[:500])); db.commit(); flash('Wishlist item added.','success'); return redirect(url_for('wishlist.index'))
     items=db.execute('SELECT * FROM wishlist WHERE user_id=? ORDER BY created_at DESC',(session['user_id'],)).fetchall()
     return render_template('wishlist/index.html',items=items)
+@wishlist_bp.post('/bulk-delete')
+@login_required
+def bulk_delete():
+    validate_csrf(); raw_ids=request.form.getlist('item_ids')
+    if not raw_ids:
+        flash('Select at least one wishlist item.','error')
+        return redirect(url_for('wishlist.index'))
+    try: ids=list(dict.fromkeys(int(value) for value in raw_ids))
+    except ValueError: abort(400)
+    db=get_db(); marks=','.join('?' for _ in ids)
+    rows=db.execute(f'SELECT id FROM wishlist WHERE user_id=? AND id IN ({marks})',[session['user_id'],*ids]).fetchall()
+    if len(rows)!=len(ids): abort(404)
+    db.execute(f'DELETE FROM wishlist WHERE user_id=? AND id IN ({marks})',[session['user_id'],*ids])
+    db.commit(); flash(f'Removed {len(rows)} wishlist item(s).','success')
+    return redirect(url_for('wishlist.index'))
 @wishlist_bp.post('/<int:item_id>/delete')
 @login_required
 def delete(item_id):
