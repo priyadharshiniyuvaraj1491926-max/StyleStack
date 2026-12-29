@@ -43,6 +43,15 @@ def index():
 def detail(item_id):
     item=owned_item(item_id)
     return render_template('wardrobe/detail.html',item=item)
+@wardrobe_bp.get('/summary')
+@login_required
+def summary():
+    db=get_db(); user_id=session['user_id']
+    total=db.execute('SELECT COUNT(*) AS total FROM clothing_items WHERE user_id=?',(user_id,)).fetchone()['total']
+    categories=db.execute("SELECT category,COUNT(*) AS count FROM clothing_items WHERE user_id=? AND category<>'' GROUP BY category ORDER BY count DESC,category",(user_id,)).fetchall()
+    seasons=db.execute("SELECT season,COUNT(*) AS count FROM clothing_items WHERE user_id=? AND season<>'' GROUP BY season ORDER BY count DESC,season",(user_id,)).fetchall()
+    colours=db.execute("SELECT colour,COUNT(*) AS count FROM clothing_items WHERE user_id=? AND colour<>'' GROUP BY colour ORDER BY count DESC,colour LIMIT 8",(user_id,)).fetchall()
+    return render_template('wardrobe/summary.html',total=total,categories=categories,seasons=seasons,colours=colours)
 @wardrobe_bp.route('/new',methods=['GET','POST'])
 @login_required
 def new():
