@@ -8,6 +8,16 @@ def owned_item(item_id):
     item=get_db().execute('SELECT * FROM clothing_items WHERE id=? AND user_id=?',(item_id,session['user_id'])).fetchone()
     if item is None: abort(404)
     return item
+def valid_image_content(upload, extension):
+    header=upload.stream.read(12)
+    upload.stream.seek(0)
+    if extension in ('jpg','jpeg'):
+        return header.startswith(b'\xff\xd8\xff')
+    if extension=='png':
+        return header.startswith(b'\x89PNG\r\n\x1a\n')
+    if extension=='webp':
+        return len(header)>=12 and header[:4]==b'RIFF' and header[8:12]==b'WEBP'
+    return False
 @wardrobe_bp.get('/')
 @login_required
 def index():
@@ -27,9 +37,11 @@ def new():
     image=request.files.get('image'); filename=None
     if image and image.filename:
         safe=secure_filename(image.filename); ext=safe.rsplit('.',1)[-1].lower() if '.' in safe else ''
-        if ext not in current_app.config['ALLOWED_IMAGE_EXTENSIONS']:
-            flash('Use a PNG, JPG, JPEG or WEBP image.','error'); return render_template('wardrobe/form.html'),400
-        filename=uuid.uuid4().hex+'.'+ext; image.save(os.path.join(current_app.config['UPLOAD_FOLDER'],filename))
+        if ext not in current_app.config['ALLOWED_IMAGE_EXTENSIONS'] or not valid_image_content(image,ext):
+            flash('The uploaded file must be a valid PNG, JPG, JPEG or WEBP image.','error')
+            return render_template('wardrobe/form.html'),400
+        filename=uuid.uuid4().hex+'.'+ext
+        image.save(os.path.join(current_app.config['UPLOAD_FOLDER'],filename))
     db=get_db(); db.execute('INSERT INTO clothing_items(user_id,name,item_type,category,colour,season,notes,image_filename) VALUES(?,?,?,?,?,?,?,?)',(session['user_id'],name,item_type,request.form.get('category','').strip()[:60],request.form.get('colour','').strip()[:40],request.form.get('season','').strip()[:40],request.form.get('notes','').strip()[:500],filename)); db.commit()
     flash('Clothing item added.','success'); return redirect(url_for('wardrobe.index'))
 @wardrobe_bp.route('/<int:item_id>/edit',methods=['GET','POST'])
