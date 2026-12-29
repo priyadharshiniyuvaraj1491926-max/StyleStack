@@ -1,0 +1,102 @@
+STYLES STACK — DIGITAL WARDROBE
+===============================
+
+PROJECT GOAL
+Build a complete, responsive Digital Wardrobe web application. Users can register,
+manage a personal clothing collection, create outfits, schedule outfits, track wear
+history and laundry, save favourites, and manage a wishlist. Administrators can
+manage users and categories and view real usage analytics and reports.
+
+MANDATORY STACK AND RESTRICTIONS
+- Python + Flask backend, Jinja2 templates, HTML5, CSS3, vanilla JavaScript.
+- SQLite database; use parameterized SQL or the team's agreed ORM consistently.
+- Server-rendered pages and normal HTML form submissions.
+- Store uploaded clothing photos locally in the application upload directory.
+- NO external APIs/integrations, NO React, NO Node.js backend, NO Axios, NO Fetch.
+- No fake/sample dashboard counts in the final application. Show real database data.
+- Responsive desktop/mobile UI, accessible labels, clear validation and empty states.
+
+TEAM WORKFLOW
+- Work only in your assigned modules; coordinate before editing shared files.
+- Use feature branches and focused pull requests (PRs) into main. Do not push directly
+  to main. Pull/rebase the latest main before starting each new feature.
+- Each member target: 30 meaningful commits AND 30 meaningful PRs (90/90 team target).
+- Each commit must be a coherent change. Each PR must deliver a distinct working
+  improvement with tests and a clear description. Never split trivial/duplicate edits
+  just to inflate counts. Counts are only complete when visible on GitHub.
+- Every UI PR should include screenshots; every PR should state tests run and results.
+
+SHARED ENGINEERING AND SECURITY RULES
+- Agree on app factory, configuration, database/session handling and shared model
+  conventions before parallel implementation.
+- Hash passwords securely; never store plaintext passwords or secrets in Git.
+- Enforce login, record ownership and admin authorization on the server.
+- Validate all submitted fields server-side; use CSRF protection on state-changing forms.
+- Escape user-provided content; validate image extension, MIME type and file size;
+  generate safe unique filenames and prevent path traversal.
+- Use database constraints/transactions where appropriate; handle missing records safely.
+- Test valid, invalid, unauthorized, boundary and empty-data cases.
+- Keep README setup, database initialization, test and run instructions updated.
+- Integrate the three modules and verify navigation, database relationships and flows.
+
+OWNER: DHIVYA
+=============
+ROLE: Admin authorization/dashboard, category management, user management,
+analytics, reporting and administrative audit trail.
+
+30 IMPLEMENTATION TASKS
+-----------------------
+01. Agree with Priya on user, role and category model conventions.
+02. Define admin role/permission fields with secure default non-admin accounts.
+03. Implement reusable server-side admin authorization guard/decorator.
+04. Test that anonymous and ordinary users cannot access admin endpoints.
+05. Create responsive admin base layout and protected navigation.
+06. Build admin dashboard overview using live SQLite data.
+07. Add real user, wardrobe-item, outfit and category summary counts.
+08. Add recent administrative/activity panel from actual stored events.
+09. Define category model/schema or integrate with the shared category model.
+10. Build category list page with pagination/search if needed.
+11. Implement category creation with server-side validation.
+12. Implement category editing and duplicate-name prevention.
+13. Implement safe category deletion with dependency checks/reassignment handling.
+14. Add category activation/visibility controls if required by the shared design.
+15. Build protected user-management list page.
+16. Add user search, filtering and pagination.
+17. Build administrator user-detail view without exposing password hashes/secrets.
+18. Implement activate/deactivate user controls with audit trail.
+19. Prevent administrators from disabling their own account or removing last admin.
+20. Implement safe role changes with strict authorization and audit logging.
+21. Create analytics query/service layer using real database records.
+22. Add wardrobe item totals and category distribution analytics.
+23. Add outfit creation and usage analytics.
+24. Add user activity trends and date-range filtering.
+25. Build charts using local CSS/vanilla JavaScript only; no external chart API/library.
+26. Add clear no-data states and ensure all metrics update from real stored records.
+27. Implement CSV export for selected admin reports with safe CSV handling.
+28. Add append-only or otherwise protected admin audit log for sensitive actions.
+29. Add comprehensive admin authorization, category, analytics and export tests.
+30. Document admin setup/permissions/reporting and complete integration/security fixes;
+    provide screenshots for UI changes.
+
+OWNED MODULES / FILE AREAS
+--------------------------
+Suggested: app/admin/, app/categories/ (coordinate shared model), app/analytics/,
+templates/admin/, relevant admin static assets and tests/test_admin*,
+test_categories*, test_analytics*.
+Suggested branch prefix: dhivya/
+Suggested commit prefixes: feat(dhivya):, fix(dhivya):, test(dhivya):, docs(dhivya):
+
+DEPENDENCIES / HANDOFFS
+-----------------------
+- Priya owns core user registration/profile and clothing/outfit creation. Integrate
+  admin user/category functions with shared models; do not duplicate auth or wardrobe.
+- Admin endpoints must enforce authorization server-side, not merely hide links.
+- Coordinate with Ashwini for aggregate calendar/wear-history analytics; do not change
+  her user-facing calendar/history/favourites/laundry modules.
+- Never expose private user data unnecessarily; do not display password hashes or secrets.
+
+DEFINITION OF DONE
+------------------
+All 30 items implemented with real database queries, strict admin authorization,
+validated forms, auditability, CSV tests, responsive pages, documentation and integration.
+No hard-coded dashboard counts, fake activity or placeholder chart data.
