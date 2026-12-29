@@ -8,10 +8,6 @@ def owned_item(item_id):
     item=get_db().execute('SELECT * FROM wishlist WHERE id=? AND user_id=?',(item_id,session['user_id'])).fetchone()
     if item is None: abort(404)
     return item
-import csv
-from io import StringIO
-from flask import Response
-
 def csv_safe(value):
     text='' if value is None else str(value)
     return "'"+text if text.startswith(('=','+','-','@','\t','\r')) else text
@@ -48,6 +44,21 @@ def edit(item_id):
         return render_template('wishlist/edit.html',item=item),400
     db=get_db(); db.execute('UPDATE wishlist SET name=?,notes=? WHERE id=? AND user_id=?',(name,notes[:500],item_id,session['user_id']))
     db.commit(); flash('Wishlist item updated.','success'); return redirect(url_for('wishlist.index'))
+@wishlist_bp.post('/bulk-delete')
+@login_required
+def bulk_delete():
+    validate_csrf(); raw_ids=request.form.getlist('item_ids')
+    if not raw_ids:
+        flash('Select at least one wishlist item.','error')
+        return redirect(url_for('wishlist.index'))
+    try: ids=list(dict.fromkeys(int(value) for value in raw_ids))
+    except ValueError: abort(400)
+    db=get_db(); marks=','.join('?' for _ in ids)
+    rows=db.execute(f'SELECT id FROM wishlist WHERE user_id=? AND id IN ({marks})',[session['user_id'],*ids]).fetchall()
+    if len(rows)!=len(ids): abort(404)
+    db.execute(f'DELETE FROM wishlist WHERE user_id=? AND id IN ({marks})',[session['user_id'],*ids])
+    db.commit(); flash(f'Removed {len(rows)} wishlist item(s).','success')
+    return redirect(url_for('wishlist.index'))
 @wishlist_bp.post('/<int:item_id>/delete')
 @login_required
 def delete(item_id):
