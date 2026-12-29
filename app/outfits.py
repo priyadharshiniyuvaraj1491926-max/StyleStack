@@ -2,6 +2,18 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash,
 from .db import get_db
 from .security import login_required, validate_csrf
 outfits_bp=Blueprint('outfits',__name__,url_prefix='/outfits')
+def owned_outfit(outfit_id):
+    row=get_db().execute('SELECT * FROM outfits WHERE id=? AND user_id=?',(outfit_id,session['user_id'])).fetchone()
+    if row is None: abort(404)
+    return row
+def selected_owned_ids(db, raw_ids):
+    if not raw_ids: return None
+    try: ids=list(dict.fromkeys(int(value) for value in raw_ids))
+    except (TypeError,ValueError): abort(400)
+    marks=','.join('?' for _ in ids)
+    rows=db.execute(f'SELECT id FROM clothing_items WHERE user_id=? AND id IN ({marks})',[session['user_id'],*ids]).fetchall()
+    if len(rows)!=len(ids): abort(403)
+    return ids
 @outfits_bp.get('/')
 @login_required
 def index():
@@ -15,13 +27,26 @@ def new():
     validate_csrf(); name=request.form.get('name','').strip(); raw_ids=request.form.getlist('item_ids')
     if not name or len(name)>100 or not raw_ids:
         flash('Enter an outfit name and choose at least one item.','error'); return render_template('outfits/form.html',items=items),400
-    try: ids=list({int(value) for value in raw_ids})
-    except ValueError: abort(400)
-    marks=','.join('?' for _ in ids); owned=db.execute(f'SELECT id FROM clothing_items WHERE user_id=? AND id IN ({marks})',[session['user_id'],*ids]).fetchall()
-    if len(owned)!=len(ids): abort(403)
+    ids=selected_owned_ids(db,raw_ids)
     cur=db.execute('INSERT INTO outfits(user_id,name,notes) VALUES(?,?,?)',(session['user_id'],name,request.form.get('notes','').strip()[:500])); outfit_id=cur.lastrowid
     db.executemany('INSERT INTO outfit_items(outfit_id,clothing_item_id) VALUES(?,?)',[(outfit_id,i) for i in ids]); db.commit()
     flash('Outfit saved.','success'); return redirect(url_for('outfits.index'))
+@outfits_bp.route('/<int:outfit_id>/edit',methods=['GET','POST'])
+@login_required
+def edit(outfit_id):
+    outfit=owned_outfit(outfit_id); db=get_db()
+    items=db.execute('SELECT * FROM clothing_items WHERE user_id=? ORDER BY name',(session['user_id'],)).fetchall()
+    selected=[row['clothing_item_id'] for row in db.execute('SELECT clothing_item_id FROM outfit_items WHERE outfit_id=?',(outfit_id,)).fetchall()]
+    if request.method=='GET': return render_template('outfits/edit.html',outfit=outfit,items=items,selected=selected)
+    validate_csrf(); name=request.form.get('name','').strip(); raw_ids=request.form.getlist('item_ids')
+    if not name or len(name)>100 or not raw_ids:
+        flash('Enter an outfit name and choose at least one item.','error')
+        return render_template('outfits/edit.html',outfit=outfit,items=items,selected=selected),400
+    ids=selected_owned_ids(db,raw_ids)
+    db.execute('UPDATE outfits SET name=?,notes=? WHERE id=? AND user_id=?',(name,request.form.get('notes','').strip()[:500],outfit_id,session['user_id']))
+    db.execute('DELETE FROM outfit_items WHERE outfit_id=?',(outfit_id,))
+    db.executemany('INSERT INTO outfit_items(outfit_id,clothing_item_id) VALUES(?,?)',[(outfit_id,i) for i in ids])
+    db.commit(); flash('Outfit updated.','success'); return redirect(url_for('outfits.index'))
 @outfits_bp.post('/<int:outfit_id>/delete')
 @login_required
 def delete(outfit_id):
