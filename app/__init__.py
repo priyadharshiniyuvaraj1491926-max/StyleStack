@@ -4,6 +4,8 @@ from .db import init_app
 from .auth import auth_bp
 from .wardrobe import wardrobe_bp
 from .outfits import outfits_bp
+from .profile import profile_bp
+from .wishlist import wishlist_bp
 
 def create_app(test_config=None):
     app = Flask(__name__, instance_relative_config=True)
@@ -15,6 +17,8 @@ def create_app(test_config=None):
     app.register_blueprint(auth_bp)
     app.register_blueprint(wardrobe_bp)
     app.register_blueprint(outfits_bp)
+    app.register_blueprint(profile_bp)
+    app.register_blueprint(wishlist_bp)
     @app.get('/')
     def index(): return redirect(url_for('wardrobe.index') if session.get('user_id') else url_for('auth.register'))
     @app.get('/health')
